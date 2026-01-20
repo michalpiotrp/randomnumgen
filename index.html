@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Liczb Losowych</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 50px;
+        }
+        .banner {
+            width: 728px;
+            height: 90px;
+            margin: 20px auto;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ccc;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        input, button, select {
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        #result {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            white-space: pre-line;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            position: relative;
+        }
+        #downloadButtons {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">Miejsce na reklamę (728x90)</div>
+    <div class="container">
+        <h2>Generator Liczb Losowych</h2>
+        <p>Ten generator pozwala na losowe wybieranie liczb w określonym zakresie. Wprowadź dolną i górną granicę,
+        a także liczbę wartości do wylosowania (maksymalnie 100). Następnie kliknij "Generuj" i zobacz wynik.
+        Możesz także pobrać wynik w formacie obrazu lub PDF.</p>
+        <label for="lower">Dolna Granica:</label>
+        <input type="number" id="lower" value="1" min="1">
+        <br>
+        <label for="upper">Górna Granica:</label>
+        <input type="number" id="upper" value="1000000" min="1">
+        <br>
+        <label for="count">Ilość Liczb (Maks. 100):</label>
+        <input type="number" id="count" value="1" min="1" max="100">
+        <br>
+        <label for="sort">Sortowanie:</label>
+        <select id="sort">
+            <option value="none">Brak sortowania</option>
+            <option value="asc">Sortuj rosnąco</option>
+            <option value="desc">Sortuj malejąco</option>
+        </select>
+        <br>
+        <button onclick="generateNumbers()">Generuj</button>
+        <div id="result"></div>
+        <div id="downloadButtons">
+            <button onclick="downloadImage()">Pobierz Obraz</button>
+            <button onclick="downloadPDF()">Pobierz PDF</button>
+        </div>
+    </div>
+    <div class="banner">Miejsce na reklamę (728x90)</div>
+
+    <script>
+        function generateNumbers() {
+            let lower = parseInt(document.getElementById("lower").value);
+            let upper = parseInt(document.getElementById("upper").value);
+            let count = parseInt(document.getElementById("count").value);
+            let sortOrder = document.getElementById("sort").value;
+            
+            if (lower >= upper) {
+                document.getElementById("result").innerText = "Nieprawidłowy zakres! Dolna granica musi być mniejsza niż górna granica.";
+                document.getElementById("downloadButtons").style.display = "none";
+                return;
+            }
+            if (count < 1 || count > 100) {
+                document.getElementById("result").innerText = "Wybierz liczbę między 1 a 100.";
+                document.getElementById("downloadButtons").style.display = "none";
+                return;
+            }
+            
+            let rangeSize = upper - lower + 1;
+            if (count > rangeSize) {
+                document.getElementById("result").innerText = "Za mało unikalnych liczb w zakresie.";
+                document.getElementById("downloadButtons").style.display = "none";
+                return;
+            }
+            
+            let numbers = new Set();
+            while (numbers.size < count) {
+                let randomNumber = Math.floor(Math.random() * rangeSize) + lower;
+                numbers.add(randomNumber);
+            }
+            
+            let numberList = Array.from(numbers);
+            if (sortOrder === "asc") {
+                numberList.sort((a, b) => a - b);
+            } else if (sortOrder === "desc") {
+                numberList.sort((a, b) => b - a);
+            }
+            
+            let date = new Date().toLocaleString();
+            document.getElementById("result").innerText = "LosowyGenerator.pl\n\nWylosowane Liczby:\n" + numberList.join(", ") + "\n\nWygenerowano: " + date;
+            document.getElementById("downloadButtons").style.display = "block";
+        }
+
+        function downloadImage() {
+            html2canvas(document.getElementById("result")).then(canvas => {
+                let link = document.createElement("a");
+                link.href = canvas.toDataURL("image/png");
+                link.download = "LosowyGenerator_pl.png";
+                link.click();
+            });
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            let doc = new jsPDF();
+            let numbersText = document.getElementById("result").innerText;
+            
+            doc.setFontSize(16);
+            doc.text("LosowyGenerator.pl", 10, 10);
+            doc.setFontSize(14);
+            doc.text("Wygenerowane Liczby Losowe:", 10, 30);
+            doc.setFontSize(12);
+            doc.text(numbersText, 10, 40, { maxWidth: 180 });
+            
+            doc.save("LosowyGenerator_pl.pdf");
+        }
+    </script>
+</body>
+</html>
